@@ -1,0 +1,7 @@
+{
+  "name": "Subscribe demo",
+  "short_name": "Subscribe",
+  "description": "Shows dg.run subscriptions: list plans, send the user to pay, read their plan and unlock a feature.",
+  "categories": ["example", "developer tools"],
+  "start_url": "/"
+}

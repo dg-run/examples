@@ -1,0 +1,28 @@
+{
+  "format": "dg-data",
+  "version": 1,
+  "_readme": [
+    "Import this file from My apps -> Data and users -> Data to seed the public `products` collection.",
+    "Each document is keyed by its barcode. `priceCents` is the price in minor units (399 = 3.99).",
+    "Documents without an `owner` belong to the app owner, so only you can change these prices.",
+    "The app can also add products as users scan unknown barcodes; those belong to whoever added them first."
+  ],
+  "collections": [
+    {
+      "name": "products",
+      "scope": "public",
+      "docs": [
+        { "key": "3017620422003", "data": { "name": "Nutella", "priceCents": 399, "unit": "400 g" } },
+        { "key": "5449000000996", "data": { "name": "Coca-Cola", "priceCents": 99, "unit": "330 ml" } },
+        { "key": "7622210449283", "data": { "name": "Oreo cookies", "priceCents": 179, "unit": "154 g" } },
+        { "key": "5000159407236", "data": { "name": "Snickers", "priceCents": 85, "unit": "50 g" } },
+        { "key": "3229820129488", "data": { "name": "Whole milk", "priceCents": 125, "unit": "1 L" } },
+        { "key": "8710398501461", "data": { "name": "Greek yogurt", "priceCents": 249, "unit": "500 g" } },
+        { "key": "3560070976478", "data": { "name": "Spaghetti", "priceCents": 110, "unit": "500 g" } },
+        { "key": "3178530405057", "data": { "name": "Bananas", "priceCents": 149, "unit": "1 kg" } },
+        { "key": "3760020507350", "data": { "name": "Butter", "priceCents": 275, "unit": "250 g" } },
+        { "key": "3276550010123", "data": { "name": "Free-range eggs", "priceCents": 220, "unit": "6" } }
+      ]
+    }
+  ]
+}

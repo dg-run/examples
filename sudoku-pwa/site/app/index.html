@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sudoku</title>
+  <meta name="theme-color" content="#3446be">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/shared.css">
+  <link rel="stylesheet" href="/app/app.css">
+</head>
+<body>
+  <!-- The game itself. Installed, this is the only page people see. In a browser tab, a slim bar offers the install (on the store page at "/"). -->
+  <div id="bar" class="bar" hidden>You’re playing Sudoku in the browser. <a href="/">Install it</a> for its own window.</div>
+  <main>
+    <header class="top">
+      <h1>Sudoku</h1>
+      <div class="stats"><span>Time <b id="time">0:00</b></span><span>Mistakes <b id="miss">0</b></span></div>
+    </header>
+    <div class="levels" role="group" aria-label="New game">
+      <span>New game</span>
+      <button type="button" data-level="easy">Easy</button>
+      <button type="button" data-level="medium">Medium</button>
+      <button type="button" data-level="hard">Hard</button>
+    </div>
+    <div id="board" class="board" role="grid" aria-label="Sudoku board"></div>
+    <div id="pad" class="pad"></div>
+    <div class="acts">
+      <button id="undo" class="btn ghost" type="button">Undo</button>
+      <button id="erase" class="btn ghost" type="button">Erase</button>
+      <button id="hint" class="btn ghost" type="button">Hint</button>
+    </div>
+  </main>
+  <dialog id="win">
+    <h2>Solved!</h2>
+    <p id="win-text"></p>
+    <button id="win-again" class="btn" type="button">New game</button>
+  </dialog>
+  <script src="/app/app.js"></script>
+</body>
+</html>

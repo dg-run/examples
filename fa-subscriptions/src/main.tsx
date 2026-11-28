@@ -1,19 +1,25 @@
 // طرح‌های اشتراک: نمونه‌ای کوچک و فارسی (راست‌به‌چپ) برای فروش اشتراک در dg.run.
 //
-//   dg.billing.plans()          طرح‌هایی که ارائه می‌دهید (بدون ورود هم خوانده می‌شود)
-//   dg.billing.subscribe(key)   کاربر را برای پرداخت/آزمایش به dg.run می‌برد و برمی‌گرداند
-//   dg.billing.status()         جزئیات اشتراک (تمدید، پایان دوره، خطای کیف پول) از سرور
-//   dg.billing.entitlement()    اثبات امضاشده روی دستگاه؛ برای باز کردن محتوای ویژه و کار آفلاین
-//   dg.billing.cancel()         تمدید خودکار را متوقف می‌کند (دسترسی تا پایان دوره‌ی پرداخت‌شده می‌ماند)
-//   dg.billing.checkout         پس از بازگشت از درگاه پرداخت resolve می‌شود
+// با هوک‌های `dgclient/react`:
+//   useBilling()                 هرچه کاربر دارد، همیشه تازه (با تغییر کاربر و پس از بازگشت از پرداخت دوباره خوانده می‌شود):
+//     .plans                     طرح‌هایی که ارائه می‌دهید (بدون ورود هم خوانده می‌شود)
+//     .entitlement               اثبات امضاشده روی دستگاه؛ برای باز کردن محتوای ویژه و کار آفلاین
+//     .subscription              جزئیات اشتراک (تمدید، پایان دوره، خطای کیف پول) از سرور
+//     .checkout                  نتیجه‌ی بازگشت از درگاه پرداخت (یک‌بار)
+//     .subscribe(key)            کاربر را برای پرداخت/آزمایش به dg.run می‌برد و برمی‌گرداند
+//     .cancel()                  تمدید خودکار را متوقف می‌کند (دسترسی تا پایان دوره‌ی پرداخت‌شده می‌ماند)
+//   useI18n()                    رقم‌ها و تاریخ جلالی به شیوه‌ی زبان فارسی
 //
 // صفحه‌ی شما هرگز کارت نمی‌بیند و پولی جابه‌جا نمی‌کند: کاربر در dg.run تأیید می‌کند.
-import { StrictMode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { StrictMode, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createDg, type DgError, type Entitlement, type Plan, type Subscription } from 'dgclient'
+import { createDg, type DgError, type Plan } from 'dgclient'
+import { DgProvider, useBilling, useI18n, useUser, type I18nHelpers } from 'dgclient/react'
 
-const dg = createDg()
-const useUser = () => useSyncExternalStore((cb) => dg.onChange(cb), () => dg.user, () => null)
+const dg = createDg({ locale: 'fa' }) // اعداد فارسی و تقویم جلالی
+
+/** همه‌ی جزیره‌ها همین تنظیمات را می‌خواهند، پس یک بار بارگذاری می‌شود و با هم تازه می‌شوند. */
+const BILLING = { plans: true }
 
 /** طرحی که کاربر پیش از ورود انتخاب کرده است، تا بعد از ورود خودکار باز شود. */
 const PENDING = 'fa-subscriptions:plan'
@@ -32,85 +38,49 @@ const errorText = (e: unknown) => {
 
 /* ------------------------------------------------------------ قالب‌بندی */
 
-const nf = new Intl.NumberFormat('fa-IR')
-const money = (p: Plan) => {
-  const amount = new Intl.NumberFormat('fa-IR', p.currency === 'IRR' ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(p.price)
-  return p.currency === 'IRR' ? `${amount} ریال` : `${amount} دلار`
-}
 const INTERVAL: Record<'week' | 'month' | 'year', string> = { week: 'هفته', month: 'ماه', year: 'سال' }
-function priceText(p: Plan) {
-  if (p.kind === 'trial') return `رایگان برای ${nf.format(p.trialDays)} روز`
+const money = (p: Plan, { number }: I18nHelpers) =>
+  `${number(p.price, p.currency === 'IRR' ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${p.currency === 'IRR' ? 'ریال' : 'دلار'}`
+function priceText(p: Plan, i18n: I18nHelpers) {
+  const nf = i18n.number
+  if (p.kind === 'trial') return `رایگان برای ${nf(p.trialDays)} روز`
   if (p.kind === 'recurring') {
-    const every = p.interval ? `هر ${p.intervalCount > 1 ? `${nf.format(p.intervalCount)} ` : ''}${INTERVAL[p.interval]}` : ''
-    return `${money(p)} ${every}`.trim()
+    const every = p.interval ? `هر ${p.intervalCount > 1 ? `${nf(p.intervalCount)} ` : ''}${INTERVAL[p.interval]}` : ''
+    return `${money(p, i18n)} ${every}`.trim()
   }
-  return p.durationDays > 0 ? `${money(p)} برای ${nf.format(p.durationDays)} روز` : `${money(p)}، یک‌بار برای همیشه`
+  return p.durationDays > 0 ? `${money(p, i18n)} برای ${nf(p.durationDays)} روز` : `${money(p, i18n)}، یک‌بار برای همیشه`
 }
-const date = (ms: number) => new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(ms)
 const daysLeft = (end: number) => Math.max(0, Math.ceil((end - Date.now()) / 86_400_000))
-
-/* ------------------------------------------------------------ اشتراک */
-
-/**
- * اشتراک کاربر، همیشه تازه: با تغییر کاربر و پس از بازگشت از پرداخت دوباره خوانده می‌شود.
- * `undefined` = در حال بارگذاری، `null` = هرگز مشترک نشده.
- */
-function useSubscription(userId: string | undefined, version: number) {
-  const [sub, setSub] = useState<Subscription | null | undefined>(undefined)
-  const [ent, setEnt] = useState<Entitlement | null | undefined>(undefined)
-  const reload = useCallback(async () => {
-    if (!userId) { setSub(null); setEnt(null); return }
-    // ۱) دسترسی: اثبات امضاشده‌ی روی دستگاه. فوری است و آفلاین هم کار می‌کند.
-    setEnt(await dg.billing.entitlement())
-    // ۲) جزئیات (تاریخ تمدید، مشکل کیف پول): به سرور نیاز دارد، پس ممکن است آفلاین شکست بخورد.
-    try { setSub(await dg.billing.status()); setEnt(await dg.billing.entitlement()) } catch { setSub(null) }
-  }, [userId])
-  useEffect(() => { void reload() }, [reload, version])
-  return [sub, ent] as const
-}
-
-/* یک انبار کوچک تا جزیره‌های صفحه یک اشتراک را شریک شوند و با هم تازه شوند. */
-let version = 0
-const listeners = new Set<() => void>()
-const bump = () => { version++; listeners.forEach((l) => l()) }
-const useVersion = () => useSyncExternalStore((cb) => { listeners.add(cb); return () => { listeners.delete(cb) } }, () => version, () => 0)
 
 /* ------------------------------------------------------------ اجزا */
 
 function AuthBar() {
-  const user = useUser()
-  if (!user) return <button className="primary" onClick={() => void dg.signIn()}>ورود با dg.run</button>
+  const { user, signIn, signOut } = useUser()
+  if (!user) return <button className="primary" onClick={() => void signIn()}>ورود با dg.run</button>
   return (
     <span className="who">
       {user.email}
-      <button onClick={() => void dg.signOut()}>خروج</button>
+      <button onClick={() => void signOut()}>خروج</button>
     </span>
   )
 }
 
-/** پیام «انجام شد» یا «لغو شد»، یک‌بار، پس از بازگشت از صفحه‌ی پرداخت. */
+/** پیام «انجام شد» یا «لغو شد»، یک‌بار، پس از بازگشت از صفحه‌ی پرداخت. طرح هم خودکار دوباره خوانده می‌شود. */
 function Banner() {
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
-  useEffect(() => {
-    void dg.billing.checkout.then((r) => {
-      if (!r) return
-      setMsg(r.result === 'ok'
-        ? { ok: true, text: 'پرداخت انجام شد. اگر طرح هنوز فعال نشده، چند لحظه صبر کنید.' }
-        : { ok: false, text: 'پرداخت لغو شد. مبلغی کسر نشد.' })
-      bump() // ممکن است طرح عوض شده باشد: دوباره بخوان
-    })
-  }, [])
-  return msg ? <p className={`banner${msg.ok ? '' : ' warn'}`} role="status">{msg.text}</p> : null
+  const { checkout } = useBilling(BILLING)
+  if (!checkout) return null
+  const ok = checkout.result === 'ok'
+  return <p className={`banner${ok ? '' : ' warn'}`} role="status">{ok ? 'پرداخت انجام شد. اگر طرح هنوز فعال نشده، چند لحظه صبر کنید.' : 'پرداخت لغو شد. مبلغی کسر نشد.'}</p>
 }
 
 function Status() {
-  const user = useUser()
-  const v = useVersion()
-  const [sub, ent] = useSubscription(user?.id, v)
+  const { user } = useUser()
+  const { number, date } = useI18n()
+  const { loading, subscription: sub, entitlement: ent, cancel } = useBilling(BILLING)
   const [error, setError] = useState('')
 
   if (!user) return <p>برای دیدن وضعیت اشتراک، وارد شوید.</p>
-  if (sub === undefined && ent === undefined) return <p>در حال بارگذاری…</p>
+  if (loading && !sub && !ent) return <p>در حال بارگذاری…</p>
 
   if (!sub && ent) {
     return (
@@ -127,7 +97,7 @@ function Status() {
   let line: string
   if (!sub.active) line = `طرح «${name}»${sub.currentPeriodEnd ? ` در ${date(sub.currentPeriodEnd)}` : ''} به پایان رسید. به طرح رایگان بازگشتید.`
   else if (sub.currentPeriodEnd === null) line = `طرح «${name}»: همیشگی است.`
-  else if (sub.trial) line = `آزمایش رایگان: ${nf.format(daysLeft(sub.currentPeriodEnd))} روز باقی مانده (پایان ${date(sub.currentPeriodEnd)}).`
+  else if (sub.trial) line = `آزمایش رایگان: ${number(daysLeft(sub.currentPeriodEnd))} روز باقی مانده (پایان ${date(sub.currentPeriodEnd)}).`
   else if (sub.autoRenew) line = `طرح «${name}»: در ${date(sub.currentPeriodEnd)} از کیف پول dg.run تمدید می‌شود.`
   else line = `طرح «${name}»: تا ${date(sub.currentPeriodEnd)} فعال است و تمدید نمی‌شود.`
 
@@ -140,7 +110,7 @@ function Status() {
         <p className="error" role="alert">آخرین تمدید ناموفق بود چون کیف پول خالی بود. در dg.run کیف پول را شارژ کنید و دوباره مشترک شوید.</p>
       )}
       {sub.active && sub.autoRenew && (
-        <button onClick={() => void dg.billing.cancel().then(bump, (e) => setError(errorText(e)))}>توقف تمدید خودکار</button>
+        <button onClick={() => void cancel().then(() => setError(''), (e) => setError(errorText(e)))}>توقف تمدید خودکار</button>
       )}
       {error && <p className="error" role="alert">{error}</p>}
     </>
@@ -148,14 +118,11 @@ function Status() {
 }
 
 function Pricing() {
-  const user = useUser()
-  const v = useVersion()
-  const [sub, ent] = useSubscription(user?.id, v)
-  const [plans, setPlans] = useState<Plan[] | null>(null)
+  const { user, signIn } = useUser()
+  const i18n = useI18n()
+  const { loading, plans, subscription: sub, entitlement: ent, error: loadError, subscribe } = useBilling(BILLING)
   const [error, setError] = useState('')
   const auto = useRef(false)
-
-  useEffect(() => { dg.billing.plans().then(setPlans, (e) => setError(errorText(e))) }, [])
 
   // طرحی که پیش از ورود انتخاب شده بود: بعد از ورود، یک‌بار خودکار بازش کن.
   useEffect(() => {
@@ -165,24 +132,24 @@ function Pricing() {
     try { pending = JSON.parse(localStorage.getItem(PENDING) ?? 'null') } catch { /* نامعتبر */ }
     try { localStorage.removeItem(PENDING) } catch { /* حافظه‌ی مسدود */ }
     if (!pending?.key || Date.now() - Number(pending.at) > PENDING_TTL) return
-    dg.billing.subscribe(pending.key).catch((e) => setError(errorText(e)))
-  }, [user])
+    subscribe(pending.key).catch((e) => setError(errorText(e)))
+  }, [user, subscribe])
 
   async function pick(p: Plan) {
     setError('')
     if (!user) {
       try { localStorage.setItem(PENDING, JSON.stringify({ key: p.key, at: Date.now() })) } catch { /* بدون حافظه هم ادامه بده */ }
-      await dg.signIn()
+      await signIn()
       return
     }
-    try { await dg.billing.subscribe(p.key) } catch (e) { setError(errorText(e)) }
+    try { await subscribe(p.key) } catch (e) { setError(errorText(e)) }
   }
 
-  if (error && !plans) return <p className="error" role="alert">{error}</p>
-  if (!plans) return <p>در حال بارگذاری…</p>
+  if ((error || loadError) && plans.length === 0) return <p className="error" role="alert">{error || errorText(loadError)}</p>
+  if (loading && plans.length === 0) return <p>در حال بارگذاری…</p>
   if (plans.length === 0) return <p>هنوز طرحی ساخته نشده است. در پیشخوان dg.run (برنامه‌های من ← طرح‌ها) چند طرح بسازید.</p>
 
-  const held = ent?.plan // فقط اثبات فعال؛ اشتراک تمام‌شده هم در `status()` برمی‌گردد ولی طرح فعلی نیست
+  const held = ent?.plan // فقط اثبات فعال؛ اشتراک تمام‌شده هم در `subscription` هست ولی طرح فعلی نیست
   const lifetime = !!ent && ent.periodEnd === null
   return (
     <>
@@ -195,7 +162,7 @@ function Pricing() {
           return (
             <div key={p.key} className={`plan${current ? ' current' : ''}`}>
               <h3>{p.name}</h3>
-              <div className="price">{priceText(p)}</div>
+              <div className="price">{priceText(p, i18n)}</div>
               {p.description && <p>{p.description}</p>}
               {p.features.length > 0 && <ul>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>}
               <button className="primary" disabled={blocked} onClick={() => void pick(p)}>
@@ -213,12 +180,12 @@ function Pricing() {
 
 /** محتوای ویژه: فقط با یک طرح فعال باز می‌شود، و از اثبات امضاشده استفاده می‌کند (آفلاین هم). */
 function Premium() {
-  const user = useUser()
-  const v = useVersion()
-  const [sub, ent] = useSubscription(user?.id, v)
+  const { user } = useUser()
+  const { date } = useI18n()
+  const { loading, subscription: sub, entitlement: ent } = useBilling(BILLING)
 
   if (!user) return <p>برای دیدن محتوای ویژه وارد شوید.</p>
-  if (ent === undefined) return <p>در حال بررسی…</p>
+  if (loading && !ent) return <p>در حال بررسی…</p>
   if (!ent) {
     return (
       <div className="locked">
@@ -239,7 +206,8 @@ function Premium() {
   )
 }
 
-const mount = (id: string, node: React.ReactNode) => createRoot(document.getElementById(id)!).render(<StrictMode>{node}</StrictMode>)
+// هر جزیره ریشه‌ی React خودش را دارد، پس هر کدام فراهم‌کننده را می‌گیرد: همه یک کلاینت (یک نشست، یک اتصال) را شریک‌اند.
+const mount = (id: string, node: ReactNode) => createRoot(document.getElementById(id)!).render(<StrictMode><DgProvider client={dg}>{node}</DgProvider></StrictMode>)
 mount('auth', <AuthBar />)
 mount('banner', <Banner />)
 mount('status-app', <Status />)

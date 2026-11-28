@@ -54,7 +54,7 @@ ORIGIN=https://basic-example.example.app npm run pack
 
 ## In your own project
 
-Install `react`, `react-dom`, `dgclient` (from npm) and a bundler (the build here is a single esbuild call in `scripts/build.mjs`, or use Vite), import `createDg` from `dgclient`, and keep the page text in the HTML.
+Install `react`, `react-dom`, `dgclient` (from npm) and a bundler (the build here is a single esbuild call in `scripts/build.mjs`, or use Vite), import `createDg` from `dgclient` (and the hooks from `dgclient/react`), and keep the page text in the HTML.
 
 ## Notes
 

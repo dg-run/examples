@@ -1,0 +1,33 @@
+:root { --peer: #eaeefb; --same: #cdd5f4; --sel: #ffe27a; --bad: #d2403f; --bad-bg: #fde0df; --serif: Georgia, "Iowan Old Style", "Times New Roman", serif; }
+@media (prefers-color-scheme: dark) { :root { --peer: #1a2238; --same: #2b3760; --sel: #6b5a14; --bad: #ff8a87; --bad-bg: #4a2224; } }
+.bar { background: var(--soft); padding: .6rem 1rem; text-align: center; font-size: .9rem; }
+.bar[hidden] { display: none; }
+main { max-width: 32rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+h1 { margin: 0; font: 700 1.9rem var(--serif); }
+.stats { display: flex; gap: 1rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stats b { color: var(--fg); }
+.levels { display: flex; align-items: center; gap: .4rem; margin: .75rem 0; }
+.levels span { color: var(--muted); margin-inline-end: .25rem; }
+.levels button { border: 1px solid var(--line); background: transparent; color: var(--fg); border-radius: 10px; padding: .35rem .8rem; }
+.levels button[aria-pressed="true"] { background: var(--brand); color: var(--brand-fg); border-color: var(--brand); }
+
+.board { display: grid; grid-template-columns: repeat(9, 1fr); width: 100%; aspect-ratio: 1; border: 3px solid var(--fg); background: var(--bg); user-select: none; touch-action: manipulation; }
+.c { display: grid; place-items: center; border: 1px solid var(--line); font: italic clamp(20px, 6.2vw, 32px) var(--serif); color: var(--brand); cursor: pointer; }
+.c.r { border-right: 2px solid var(--fg); }
+.c.b { border-bottom: 2px solid var(--fg); }
+.c.given { color: var(--fg); font-style: normal; font-weight: 700; }
+.c.peer { background: var(--peer); }
+.c.same { background: var(--same); }
+.c.sel { background: var(--sel); }
+.c.err { color: var(--bad); background: var(--bad-bg); }
+
+.pad { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; margin: 1rem 0 .75rem; }
+.pad button { border: 1px solid var(--line); background: var(--card); color: var(--fg); border-radius: 10px; min-height: 56px; padding: 0; font: 600 clamp(20px, 6vw, 28px) var(--serif); }
+.pad button:disabled { opacity: .25; cursor: default; }
+.acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.acts .btn { padding: .6rem .25rem; }
+
+dialog { border: 1px solid var(--line); border-radius: 16px; background: var(--bg); color: var(--fg); padding: 1.5rem; max-width: min(92vw, 22rem); }
+dialog::backdrop { background: rgba(10, 14, 30, .6); }
+dialog h2 { margin: 0 0 .5rem; font: 700 1.8rem var(--serif); }

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Grocer">
+  <rect width="512" height="512" rx="112" fill="#047857"/>
+  <g fill="#fff">
+    <rect x="154" y="174" width="11" height="164" rx="2"/>
+    <rect x="172" y="174" width="7" height="164" rx="2"/>
+    <rect x="185" y="174" width="15" height="164" rx="2"/>
+    <rect x="207" y="174" width="6" height="164" rx="2"/>
+    <rect x="218" y="174" width="13" height="164" rx="2"/>
+    <rect x="238" y="174" width="8" height="164" rx="2"/>
+    <rect x="251" y="174" width="17" height="164" rx="2"/>
+    <rect x="274" y="174" width="6" height="164" rx="2"/>
+    <rect x="286" y="174" width="14" height="164" rx="2"/>
+    <rect x="306" y="174" width="9" height="164" rx="2"/>
+    <rect x="320" y="174" width="6" height="164" rx="2"/>
+    <rect x="332" y="174" width="15" height="164" rx="2"/>
+    <rect x="353" y="174" width="8" height="164" rx="2"/>
+  </g>
+</svg>

@@ -1,24 +1,29 @@
-// Pro Notes: the dg.run subscriptions API in one small app.
+// Pro Notes: the dg.run subscriptions API in one small app, through the React hooks of `dgclient/react`.
 //
-//   dg.billing.plans()          what you sell (anyone can read it, signed in or not)
-//   dg.billing.entitlement()    gates the Pro features: a signed proof kept on the device, verified offline (up to 15 days)
-//   dg.billing.status()         the details for the "Your plan" panel. `active` is decided by the server at that moment
-//   dg.billing.subscribe(key)   sends the user to dg.run to pay (or start a trial), then back here
-//   dg.billing.cancel()         stops auto-renewal (access lasts until the end of what was paid)
-//   dg.billing.checkout         resolves when the user comes back from paying
+//   useBilling()      what the user holds, kept current: `entitlement` (a signed proof kept on the device, verified offline for up to 15 days),
+//                     `subscription` (the details for the "Your plan" panel; `active` is decided by the server at that moment), `plans`,
+//                     and `checkout` (how the trip to the pay page ended, once, when the user comes back)
+//   billing.subscribe(key)   sends the user to dg.run to pay (or start a trial), then back here
+//   billing.cancel()         stops auto-renewal (access lasts until the end of what was paid), then reads the subscription again
+//   useCollection()   the notes, live, with `put` / `remove` that refresh the list
+//   useI18n()         money and dates the way the user's language writes them
 //
 // Your page never touches money or card details: the user confirms on dg.run, which is why an app can't charge anyone.
-import { StrictMode, useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { StrictMode, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createDg, type Entitlement, type DgError, type Plan, type Subscription } from 'dgclient'
+import { createDg, type DgError, type Plan } from 'dgclient'
+import { DgProvider, useBilling, useCollection, useI18n, useUser, type I18nHelpers } from 'dgclient/react'
 
 const FREE_NOTES = 3
 interface Note { text: string }
 
 const dg = createDg()
 const notes = dg.db.collection<Note>('notes')
+const NOTES_QUERY = { orderBy: 'createdAt', desc: true } as const
 
-const useUser = () => useSyncExternalStore((cb) => dg.onChange(cb), () => dg.user, () => null)
+/** Every island asks for the same billing settings, so they share ONE load of the plans and the subscription and refresh together. */
+const BILLING = { plans: true }
+
 const errorText = (e: unknown) => {
   const { code } = e as DgError
   return code === 'unauthorized' ? 'Your session ended. Sign in again.' : `Something went wrong (${code}).`
@@ -26,72 +31,39 @@ const errorText = (e: unknown) => {
 
 /* ------------------------------------------------------------ formatting */
 
-/** A price in the plan's own currency (USD or IRR); the SDK gives `p.currency`. */
-const money = (p: Plan) => new Intl.NumberFormat(undefined, { style: 'currency', currency: p.currency, maximumFractionDigits: p.currency === 'IRR' ? 0 : 2 }).format(p.price)
-const date = (ms: number) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(ms)
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
-function priceText(p: Plan) {
+/** `money` writes a price in the plan's own currency (USD or IRR) the way the user's language does. */
+function priceText(p: Plan, { money }: I18nHelpers) {
+  const price = money(p.price, p.currency)
   if (p.kind === 'trial') return `Free for ${plural(p.trialDays, 'day')}`
-  if (p.kind === 'recurring') return `${money(p)} / ${p.intervalCount > 1 ? `${p.intervalCount} ` : ''}${p.interval}${p.intervalCount > 1 ? 's' : ''}`
-  return p.durationDays > 0 ? `${money(p)} for ${plural(p.durationDays, 'day')}` : `${money(p)}, once`
+  if (p.kind === 'recurring') return `${price} / ${p.intervalCount > 1 ? `${p.intervalCount} ` : ''}${p.interval}${p.intervalCount > 1 ? 's' : ''}`
+  return p.durationDays > 0 ? `${price} for ${plural(p.durationDays, 'day')}` : `${price}, once`
 }
 const daysLeft = (end: number) => Math.max(0, Math.ceil((end - Date.now()) / 86_400_000))
-
-/* ------------------------------------------------------------ the subscription */
-
-/**
- * The user's subscription, kept fresh: loaded when the user changes and again when they come back from paying.
- * `undefined` = still loading, `null` = never subscribed.
- */
-function useSubscription(userId: string | undefined, version: number) {
-  const [sub, setSub] = useState<Subscription | null | undefined>(undefined)
-  const [ent, setEnt] = useState<Entitlement | null | undefined>(undefined)
-  const reload = useCallback(async () => {
-    if (!userId) { setSub(null); setEnt(null); return }
-    // 1. Access: the signed proof saved on this device. Instant, and it works offline (checked with dg.run's public key).
-    setEnt(await dg.billing.entitlement())
-    // 2. Details for the "Your plan" panel (renewal date, wallet problems): these need the server, so they may fail offline.
-    try { setSub(await dg.billing.status()); setEnt(await dg.billing.entitlement()) } catch { setSub(null) }
-  }, [userId])
-  useEffect(() => { void reload() }, [reload, version])
-  return [sub, ent] as const
-}
-
-/* A tiny store so the three islands share one subscription and refresh together. */
-let version = 0
-const listeners = new Set<() => void>()
-const bump = () => { version++; listeners.forEach((l) => l()) }
-const useVersion = () => useSyncExternalStore((cb) => { listeners.add(cb); return () => { listeners.delete(cb) } }, () => version, () => 0)
 
 /* ------------------------------------------------------------ components */
 
 function AuthBar() {
-  const user = useUser()
-  if (!user) return <button className="primary" onClick={() => void dg.signIn()}>Sign in with dg</button>
-  return <>{user.email} <button onClick={() => dg.signOut()}>Sign out</button></>
+  const { user, signIn, signOut } = useUser()
+  if (!user) return <button className="primary" onClick={() => void signIn()}>Sign in with dg</button>
+  return <>{user.email} <button onClick={() => void signOut()}>Sign out</button></>
 }
 
-/** "Thanks!" / "Cancelled", once, after coming back from the pay page. */
+/** "Thanks!" / "Cancelled", once, after coming back from the pay page. The plan is re-read for us. */
 function Banner() {
-  const [msg, setMsg] = useState('')
-  useEffect(() => {
-    void dg.billing.checkout.then((r) => {
-      if (!r) return
-      setMsg(r.result === 'ok' ? 'Thanks! Your plan is active.' : 'Checkout cancelled. Nothing was charged.')
-      bump() // the plan may have changed: reload it
-    })
-  }, [])
-  return msg ? <p className="banner" role="status">{msg}</p> : null
+  const { checkout } = useBilling(BILLING)
+  if (!checkout) return null
+  return <p className="banner" role="status">{checkout.result === 'ok' ? 'Thanks! Your plan is active.' : 'Checkout cancelled. Nothing was charged.'}</p>
 }
 
 function Status() {
-  const user = useUser()
-  const v = useVersion()
-  const [sub, ent] = useSubscription(user?.id, v)
+  const { user } = useUser()
+  const { date } = useI18n()
+  const { loading, subscription: sub, entitlement: ent, cancel } = useBilling(BILLING)
   const [error, setError] = useState('')
 
   if (!user) return <p>Sign in to see your plan.</p>
-  if (sub === undefined && ent === undefined) return <p>Loading…</p>
+  if (loading && !sub && !ent) return <p>Loading…</p>
   if (!sub && ent) return <p><span className="badge pro">Pro</span> {ent.plan} (checked on this device{ent.periodEnd ? `, until ${date(ent.periodEnd)}` : ''}). Connect to see renewal details.</p>
   if (!sub) return <p>You're on the <strong>Free</strong> plan: up to {FREE_NOTES} notes.</p>
 
@@ -109,7 +81,7 @@ function Status() {
       <p><span className={`badge${sub.active ? ' pro' : ''}`}>{sub.active ? 'Pro' : 'Free'}</span> {line}</p>
       {sub.renewalError && <p className="error" role="alert">The last renewal failed because your wallet was empty. Add money at dg.run, then subscribe again.</p>}
       {sub.active && sub.autoRenew && (
-        <button onClick={() => dg.billing.cancel().then(bump, (e) => setError(errorText(e)))}>Stop auto-renew</button>
+        <button onClick={() => cancel().then(() => setError(''), (e) => setError(errorText(e)))}>Stop auto-renew</button>
       )}
       {error && <p className="error" role="alert">{error}</p>}
     </>
@@ -117,19 +89,13 @@ function Status() {
 }
 
 function Notes() {
-  const user = useUser()
-  const v = useVersion()
-  const [sub, ent] = useSubscription(user?.id, v)
-  const [items, setItems] = useState<{ key: string; text: string }[]>([])
+  const { user } = useUser()
+  const billing = useBilling(BILLING)
+  // Private: it loads only while somebody is signed in. `put` and `remove` refresh the list when they are done.
+  const { items, error: listError, put, remove } = useCollection(notes, NOTES_QUERY)
   const [text, setText] = useState('')
   const [error, setError] = useState('')
-  const pro = !!ent // the signed proof, so Pro features also work offline
-
-  const load = useCallback(async () => {
-    if (!user) return setItems([])
-    try { setItems((await notes.list({ orderBy: 'createdAt', desc: true })).items.map((d) => ({ key: d.key, text: d.data.text }))) } catch (e) { setError(errorText(e)) }
-  }, [user])
-  useEffect(() => { void load() }, [load])
+  const pro = billing.has() // the signed proof, so Pro features also work offline
 
   if (!user) return <p>Sign in to keep private notes.</p>
   const full = !pro && items.length >= FREE_NOTES
@@ -137,10 +103,10 @@ function Notes() {
   async function add(e: React.FormEvent) {
     e.preventDefault()
     setError('')
-    try { await notes.put({ text }); setText(''); await load() } catch (err) { setError(errorText(err)) }
+    try { await put({ text }); setText('') } catch (err) { setError(errorText(err)) }
   }
   function exportNotes() {
-    const url = URL.createObjectURL(new Blob([items.map((i) => i.text).join('\n')], { type: 'text/plain' }))
+    const url = URL.createObjectURL(new Blob([items.map((i) => i.data.text).join('\n')], { type: 'text/plain' }))
     Object.assign(document.createElement('a'), { href: url, download: 'notes.txt' }).click()
     URL.revokeObjectURL(url)
   }
@@ -153,13 +119,13 @@ function Notes() {
         {pro && <button type="button" onClick={exportNotes} disabled={items.length === 0}>Export (Pro)</button>}
       </form>
       {full && <p>You've used your {FREE_NOTES} free notes. <a href="#pricing">Pick a plan</a> for unlimited notes.</p>}
-      {error && <p className="error" role="alert">{error}</p>}
+      {(error || listError) && <p className="error" role="alert">{error || errorText(listError)}</p>}
       <ul>
         {items.map((n) => (
           <li key={n.key}>
             {/* React escapes text: never use dangerouslySetInnerHTML for anything a user wrote. */}
-            <span>{n.text}</span>
-            <button onClick={() => notes.delete(n.key).then(load, (e) => setError(errorText(e)))}>Delete</button>
+            <span>{n.data.text}</span>
+            <button onClick={() => remove(n.key).catch((e) => setError(errorText(e)))}>Delete</button>
           </li>
         ))}
       </ul>
@@ -168,15 +134,13 @@ function Notes() {
 }
 
 function Pricing() {
-  const user = useUser()
-  const v = useVersion()
-  const [sub, ent] = useSubscription(user?.id, v)
-  const [plans, setPlans] = useState<Plan[] | null>(null)
+  const { user, signIn } = useUser()
+  const i18n = useI18n()
+  const { loading, plans, subscription: sub, entitlement: ent, error: loadError, subscribe } = useBilling(BILLING)
   const [error, setError] = useState('')
-  useEffect(() => { dg.billing.plans().then(setPlans, (e) => setError(errorText(e))) }, [])
 
-  if (error) return <p className="error" role="alert">{error}</p>
-  if (!plans) return <p>Loading…</p>
+  if (error || loadError) return <p className="error" role="alert">{error || errorText(loadError)}</p>
+  if (loading && plans.length === 0) return <p>Loading…</p>
   if (plans.length === 0) return <p>No plans yet. Create some in the dg.run dashboard (My apps → Plans).</p>
 
   const held = ent?.plan
@@ -190,11 +154,11 @@ function Pricing() {
           return (
             <div key={p.key} className={`plan${held === p.key ? ' current' : ''}`}>
               <h3>{p.name}</h3>
-              <div className="price">{priceText(p)}</div>
+              <div className="price">{priceText(p, i18n)}</div>
               {p.description && <p>{p.description}</p>}
               {p.features.length > 0 && <ul>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>}
               <button className="primary" disabled={held === p.key || trialSpent || lifetime || (p.kind === 'trial' && !!held)}
-                onClick={() => (user ? dg.billing.subscribe(p.key) : dg.signIn()).catch((e) => setError(errorText(e)))}>
+                onClick={() => (user ? subscribe(p.key) : signIn()).catch((e) => setError(errorText(e)))}>
                 {held === p.key ? 'Current plan' : trialSpent ? 'Trial used' : user ? label : 'Sign in to continue'}
               </button>
             </div>
@@ -206,7 +170,8 @@ function Pricing() {
   )
 }
 
-const mount = (id: string, node: React.ReactNode) => createRoot(document.getElementById(id)!).render(<StrictMode>{node}</StrictMode>)
+// Each island is its own React root, so each gets the provider: they share the one client (one session, one connection).
+const mount = (id: string, node: ReactNode) => createRoot(document.getElementById(id)!).render(<StrictMode><DgProvider client={dg}>{node}</DgProvider></StrictMode>)
 mount('auth', <AuthBar />)
 mount('banner', <Banner />)
 mount('status-app', <Status />)

@@ -1,0 +1,57 @@
+{
+  "id": "/",
+  "name": "Grocer — barcode and QR shopping list",
+  "short_name": "Grocer",
+  "description": "Scan a product barcode or QR code, look up its price in a shared catalog, and keep a shopping list with a running total.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#047857",
+  "lang": "en",
+  "categories": ["shopping", "productivity", "utilities"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Scan a code",
+      "short_name": "Scan",
+      "description": "Jump straight to the scanner",
+      "url": "/?tab=scan",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Shopping list",
+      "short_name": "List",
+      "description": "See your list and its total",
+      "url": "/?tab=list",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "config": {
+    "storeName": {
+      "default": "Grocer",
+      "label": "Store name",
+      "description": "Shown in the app header.",
+      "maxLength": 40
+    },
+    "currency": {
+      "default": "USD",
+      "label": "Currency",
+      "description": "Used to format every price and the total.",
+      "options": ["USD", "EUR", "GBP", "IRR"]
+    },
+    "taxRate": {
+      "default": 0,
+      "label": "Tax rate (%)",
+      "description": "Added to the summary as tax. Set 0 to hide it.",
+      "min": 0,
+      "max": 30,
+      "step": 0.5
+    }
+  }
+}
