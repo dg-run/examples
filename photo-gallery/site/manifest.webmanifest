@@ -1,0 +1,7 @@
+{
+  "name": "Photo Gallery",
+  "short_name": "Photos",
+  "description": "Upload, show, download and delete photos with dg.storage: real upload progress, cancel, and limits enforced by dg.run.",
+  "categories": ["example", "developer tools"],
+  "start_url": "/"
+}

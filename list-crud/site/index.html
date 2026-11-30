@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>List CRUD: a live list with dg.db</title>
+  <meta name="description" content="A tiny app that shows a live list with create, read, update and delete using the dg.run database. Open it in two tabs and watch them stay in sync.">
+  <link rel="canonical" href="{{ORIGIN}}/">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/app/style.css">
+  <script type="module" src="/app/main.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Live list</h1>
+    <p>Create, read, update and delete, with the <code>dg.db</code> database. No sign-in needed. Open this page in two tabs: a change in one shows up in the other at once.</p>
+
+    <div>
+      <form id="add" class="row">
+        <input id="new" type="text" placeholder="Add an item" maxlength="200" required>
+        <button type="submit" class="primary">Add</button>
+      </form>
+      <p id="problem" class="error" role="alert"></p>
+      <p id="empty" class="hint" hidden>Nothing here yet. Add your first item.</p>
+      <ul id="list" class="list"></ul>
+      <p class="hint">Tick an item to mark it done, or edit its text and press Enter.</p>
+    </div>
+  </main>
+</body>
+</html>

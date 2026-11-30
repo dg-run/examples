@@ -1,0 +1,7 @@
+{
+  "name": "Login demo",
+  "short_name": "Login",
+  "description": "Shows sign-in with dg.run: dg.signIn(), dg.user and dg.signOut(), with nothing to configure.",
+  "categories": ["example", "developer tools"],
+  "start_url": "/"
+}

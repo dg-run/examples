@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subscribe demo: plans with dg.billing</title>
+  <meta name="description" content="A tiny app that shows dg.run subscriptions: list your plans, send the user to pay, read their plan and unlock a feature for paying users.">
+  <link rel="canonical" href="{{ORIGIN}}/">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/app/style.css">
+  <script type="module" src="/app/main.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Subscription</h1>
+    <p>Plans, paying and access in four SDK calls. Your page never sees a card or moves money.</p>
+    <p id="banner" class="badge pro" role="status" hidden></p>
+
+    <h2>Your plan</h2>
+    <p id="status">Loading…</p>
+    <div class="row">
+      <button id="sign-in" class="primary" hidden>Sign in with dg</button>
+      <button id="cancel" hidden>Stop auto-renew</button>
+      <button id="sign-out" hidden>Sign out</button>
+    </div>
+
+    <h2>Plans</h2>
+    <p id="no-plans" class="hint" hidden>No plans yet. Create some in <em>My apps → Plans</em> (see the README).</p>
+    <div id="plans" class="plans"></div>
+
+    <h2>Pro feature</h2>
+    <p id="locked">🔒 Locked. Pick a plan above to unlock it.</p>
+    <p id="unlocked" hidden>🎉 Unlocked! This is shown only while a plan is active, and it keeps working offline.</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "List CRUD",
+  "short_name": "List CRUD",
+  "description": "A live list with create, read, update and delete, built with the dg.run sign-in and database.",
+  "categories": ["example", "developer tools"],
+  "start_url": "/"
+}

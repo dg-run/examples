@@ -9,6 +9,6 @@
     "pack": "npm run build && node scripts/pack.mjs"
   },
   "dependencies": {
-    "dgclient": "^0.1.0"
+    "dgclient": "^0.3.0"
   }
 }

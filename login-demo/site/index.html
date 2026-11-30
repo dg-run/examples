@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login demo: sign in with dg</title>
+  <meta name="description" content="A tiny app that shows sign-in with dg.run: no passwords, no keys, just dg.signIn(), dg.user and dg.signOut().">
+  <link rel="canonical" href="{{ORIGIN}}/">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/app/style.css">
+  <script type="module" src="/app/main.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Login</h1>
+    <p>Sign-in with <code>dg.signIn()</code>. Nothing to set up: no passwords to store and no keys to manage.</p>
+
+    <section id="signed-out">
+      <button id="sign-in" class="primary">Sign in with dg</button>
+      <p id="problem" class="error" role="alert"></p>
+    </section>
+
+    <section id="signed-in" hidden>
+      <h2>You are signed in</h2>
+      <dl class="status">
+        <dt>Email</dt><dd id="email"></dd>
+        <dt>User id</dt><dd><code id="id"></code></dd>
+        <dt>Tags</dt><dd id="tags"></dd>
+      </dl>
+      <button id="sign-out">Sign out</button>
+      <p class="hint">Tags are roles the app owner gives a user in the dashboard (My apps → Data and users → Users). They only decide what to <em>show</em>: the server checks the rules again on every request.</p>
+    </section>
+  </main>
+</body>
+</html>
