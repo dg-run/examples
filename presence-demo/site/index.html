@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Presence demo: who is here, with dg.room</title>
+  <meta name="description" content="A tiny app that shows dg.run presence: see who is looking at the same document right now, and who is typing, live.">
+  <link rel="canonical" href="{{ORIGIN}}/">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/app/style.css">
+  <script type="module" src="/app/main.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Who is here</h1>
+    <p>Open a document, and everyone else who has it open shows up, live, with what they are doing. Nothing is saved: close the tab and you are gone.</p>
+
+    <h2>1. Sign in</h2>
+    <p id="who">Loading…</p>
+    <div class="row">
+      <button id="sign-in" class="primary" hidden>Sign in with dg</button>
+      <button id="sign-out" hidden>Sign out</button>
+    </div>
+
+    <section id="room" hidden>
+      <h2>2. Pick a document</h2>
+      <div id="docs" class="row" role="group" aria-label="Documents"></div>
+
+      <h2><span id="doc-title"></span>: <span id="count" role="status">…</span></h2>
+      <ul id="people" class="list" aria-live="polite"></ul>
+      <p id="error" class="error" role="alert"></p>
+
+      <h2>3. Type something</h2>
+      <p class="hint">Start typing and everyone sees you as <em>editing</em>. Stop for two seconds and you are back to <em>viewing</em>. Open this page in another tab or browser profile, signed in with another email, to see two people.</p>
+      <textarea id="text" rows="4" placeholder="Type here…" aria-label="Document text"></textarea>
+    </section>
+  </main>
+</body>
+</html>

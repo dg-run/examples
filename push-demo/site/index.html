@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Push demo: notifications with dg.push</title>
+  <meta name="description" content="A tiny app that shows dg.run push notifications: turn them on for this device, then send one to another user of the app.">
+  <link rel="canonical" href="{{ORIGIN}}/">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/app/style.css">
+  <script type="module" src="/app/main.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Push notifications</h1>
+    <p>Turn notifications on for this device, then send one to another person. Nothing to host and no service worker to write: dg.run delivers it.</p>
+
+    <h2>1. Sign in</h2>
+    <p id="who">Loading…</p>
+    <div class="row">
+      <button id="sign-in" class="primary" hidden>Sign in with dg</button>
+      <button id="sign-out" hidden>Sign out</button>
+    </div>
+
+    <section id="device" hidden>
+      <h2>2. This device</h2>
+      <p id="status">…</p>
+      <div class="row">
+        <button id="enable" class="primary" hidden>Turn on notifications</button>
+        <button id="disable" hidden>Turn off</button>
+      </div>
+    </section>
+
+    <section id="send" hidden>
+      <h2>3. Send one</h2>
+      <p class="hint">A person never gets their own notification, so test with a second account (another browser profile works). Give them your id and paste theirs here.</p>
+      <p>Your id: <code id="my-id"></code> <button id="copy" type="button">Copy</button></p>
+      <form id="form">
+        <div class="row"><input id="to" type="text" placeholder="Their id" autocomplete="off" required></div>
+        <div class="row"><input id="title" type="text" placeholder="Title" maxlength="80" required></div>
+        <div class="row"><input id="body" type="text" placeholder="Message (optional)" maxlength="240"></div>
+        <div class="row"><button id="send-btn" class="primary" type="submit">Send</button></div>
+      </form>
+      <p id="result" class="hint" role="status"></p>
+    </section>
+
+    <p id="no-channel" class="hint" hidden>This app has no <code>chat</code> channel you may use yet. Create it in <em>Data and users → Notifications</em> (see the README).</p>
+  </main>
+</body>
+</html>

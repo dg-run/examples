@@ -1,0 +1,8 @@
+{
+  "name": "Live cursors",
+  "short_name": "Cursors",
+  "description": "Shows dg.run live messages: see everyone's cursor move on a shared board. Nothing is stored.",
+  "categories": ["example", "developer tools"],
+  "start_url": "/",
+  "display": "standalone"
+}

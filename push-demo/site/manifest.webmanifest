@@ -1,0 +1,8 @@
+{
+  "name": "Push demo",
+  "short_name": "Push",
+  "description": "Shows dg.run push notifications: turn them on for this device and send one to another user.",
+  "categories": ["example", "developer tools"],
+  "start_url": "/",
+  "display": "standalone"
+}

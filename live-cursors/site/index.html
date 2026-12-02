@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live cursors: instant messages with dg.room</title>
+  <meta name="description" content="A tiny app that shows dg.run live messages: see everyone's cursor move on a shared board and send emoji reactions. Nothing is stored.">
+  <link rel="canonical" href="{{ORIGIN}}/">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/app/style.css">
+  <script type="module" src="/app/main.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Live cursors</h1>
+    <p>Move over the board and everyone else sees your cursor. Click to send a reaction. These are instant messages that are <strong>never stored</strong>: reload and the board is empty again.</p>
+
+    <h2>1. Sign in</h2>
+    <p id="who">Loading…</p>
+    <div class="row">
+      <button id="sign-in" class="primary" hidden>Sign in with dg</button>
+      <button id="sign-out" hidden>Sign out</button>
+    </div>
+
+    <section id="board" hidden>
+      <h2>2. Share the board</h2>
+      <div class="row">
+        <span id="emoji" role="group" aria-label="Reaction"></span>
+        <span class="hint" id="people" role="status">…</span>
+        <span class="hint" id="rate"></span>
+      </div>
+      <div id="stage" aria-label="Shared board. Move the pointer to show your cursor; press to send a reaction."></div>
+      <p id="note" class="error" role="alert"></p>
+      <p class="hint">Open this page in another browser profile, signed in with another email, and move both pointers. A cursor fades after three seconds without moving.</p>
+    </section>
+  </main>
+</body>
+</html>

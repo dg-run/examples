@@ -1,0 +1,8 @@
+{
+  "name": "Presence demo",
+  "short_name": "Presence",
+  "description": "Shows dg.run presence: see who is looking at the same document right now, and who is typing.",
+  "categories": ["example", "developer tools"],
+  "start_url": "/",
+  "display": "standalone"
+}

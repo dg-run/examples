@@ -13,6 +13,9 @@ Each folder is a standalone static app you can upload to dg.run. A prebuilt `.zi
 | [`config-demo`](https://github.com/dg-run/examples/tree/main/config-demo) | `dgclient` | Remote config: settings declared in the manifest and changed live from the dashboard |
 | [`logs-demo`](https://github.com/dg-run/examples/tree/main/logs-demo) | `dgclient` | App logs, errors and batches in the owner's dashboard |
 | [`photo-gallery`](https://github.com/dg-run/examples/tree/main/photo-gallery) | `dgclient` | File uploads with `dg.storage`: real progress, cancel, thumbnails, download and delete, with size and type limits |
+| [`push-demo`](https://github.com/dg-run/examples/tree/main/push-demo) | `dgclient` | Push notifications with `dg.push`: turn them on for a device, then send one to another user through a channel |
+| [`presence-demo`](https://github.com/dg-run/examples/tree/main/presence-demo) | `dgclient` | Presence with `dg.room`: who has the same document open right now, and who is typing, live and never stored |
+| [`live-cursors`](https://github.com/dg-run/examples/tree/main/live-cursors) | `dgclient` | Ephemeral broadcast with `dg.room`: everyone's cursor and emoji reactions on a shared board, sent instantly and never stored |
 | [`market-pwa`](https://github.com/dg-run/examples/tree/main/market-pwa) | — | A store page and an installed PWA at the same address, with a service worker |
 | [`todo-pwa`](https://github.com/dg-run/examples/tree/main/todo-pwa) | — | An offline-first Vite/React todo app backed by local LokiJS |
 | [`grocery-pwa`](https://github.com/dg-run/examples/tree/main/grocery-pwa) | `dgclient` | A grocery list with barcode and QR scanning: a public price catalog, a private list with a running total, remote config and an installable PWA |
