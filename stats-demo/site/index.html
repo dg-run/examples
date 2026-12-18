@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stats demo: collect statistics from your app with dg.stats</title>
+  <meta name="description" content="A tiny app that shows dg.stats: automatic page views, your own events with extra data, and how the owner sees and exports them.">
+  <link rel="canonical" href="{{ORIGIN}}/">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/app/style.css">
+  <script type="module" src="/app/main.js"></script>
+</head>
+<body>
+  <header>
+    <strong>Stats demo</strong>
+    <nav aria-label="Pages">
+      <a href="#/" data-route="/">Home</a>
+      <a href="#/shop" data-route="/shop">Shop</a>
+      <a href="#/about" data-route="/about">About</a>
+    </nav>
+  </header>
+  <main>
+    <h1 id="title">Collect statistics from your app</h1>
+    <p id="intro">Every button calls <code>dg.stats</code>. The owner sees the numbers in <em>My apps → Statistics</em> and can export them as CSV or JSON. Nothing is sent until the app asks, and it works without sign-in.</p>
+
+    <section>
+      <h2>Page views</h2>
+      <p><code>dg.stats.pages()</code> counts this page now and every change of path. This demo is one page, so the links above call <code>dg.stats.page('/shop')</code> themselves (a hash router changes no path).</p>
+    </section>
+
+    <section>
+      <h2>Your own events</h2>
+      <div class="row">
+        <button data-act="signup">Sign up</button>
+        <button data-act="add">Add to cart (with data)</button>
+        <button data-act="burst">Send 25 events</button>
+        <button data-act="flush">Send what is queued now</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Queued on this page</h2>
+      <p class="hint">What this page asked <code>dg.stats</code> to send (the dashboard shows what the server kept).</p>
+      <ol id="echo" class="echo"></ol>
+    </section>
+
+    <p class="hint">Events are kept for 90 days, then deleted: export them from the dashboard to keep them. Don't put names, emails or other personal data in event names or props. Anyone can send events to an app, so treat the numbers as estimates.</p>
+  </main>
+</body>
+</html>

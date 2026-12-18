@@ -1,0 +1,66 @@
+# Builds the app and uploads it to dg.run, by itself, whenever you push to `main` or to a release branch, or publish a GitHub release.
+#
+# Setup (once, about five minutes; the full guide is https://dg.run/docs/github-deploy):
+#   1. Put the first build of the app on dg.run (`npm run deploy` on your machine, or upload app.zip in My apps).
+#   2. dg.run -> Developer -> API keys -> New key -> access "Deploy builds only", tick the app. Copy the key and the app id it shows.
+#   3. In your GitHub repository: Settings -> Secrets and variables -> Actions
+#        Secrets   tab: New repository secret    DG_DEPLOY_KEY   = the key
+#        Variables tab: New repository variable  DG_APP_ID       = the app id
+#      Optional: DG_APP_ID_RELEASE = the id of a SECOND app that only release builds go to (see below).
+#
+# A deploy puts the build in the app's SANDBOX on dg.run. It never goes live by itself: you test it on its private address and publish it
+# from My apps (that is the platform's review step, and a deploy key can't skip it).
+name: Deploy to dg.run
+
+on:
+  push:
+    branches:
+      - main
+      - release          # a branch called "release"
+      - 'release/**'     # or release/1.2, release/spring, ...
+  release:
+    types: [published]   # "Draft a new release" -> Publish release
+  workflow_dispatch: {}  # the "Run workflow" button on the Actions tab
+
+# The workflow only reads the code. (Forks never get your secrets, and this workflow does not run for pull requests.)
+permissions:
+  contents: read
+
+# Two pushes in a row: the newer one wins, the older run is stopped.
+concurrency:
+  group: dg-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Type-checks, builds with Vite and zips dist/ into app.zip.
+      - run: npm run pack
+
+      # Keep the build on GitHub too (Actions run page -> Artifacts), so you can download exactly what was deployed.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ github.sha }}
+          path: app.zip
+          retention-days: 14
+
+      - name: Upload to dg.run
+        run: node scripts/dg-deploy.mjs app.zip
+        env:
+          DG_DEPLOY_KEY: ${{ secrets.DG_DEPLOY_KEY }}
+          # One app for everything, or (optional) a separate app for release builds: pushes to release / release/** and published GitHub
+          # releases go to DG_APP_ID_RELEASE when you set it, everything else (main) goes to DG_APP_ID. Delete the first half to use one app only.
+          DG_APP_ID: ${{ ((github.event_name == 'release' || startsWith(github.ref_name, 'release')) && vars.DG_APP_ID_RELEASE) || vars.DG_APP_ID }}
+          # Only for a self-hosted dg.run; leave the variable unset for https://dg.run
+          DG_ORIGIN: ${{ vars.DG_ORIGIN }}

@@ -1,0 +1,8 @@
+node_modules
+dist
+*.zip
+*.local
+*.tsbuildinfo
+.DS_Store
+# remembered by the dg.run CLI on your own machine (belongs to your account)
+.dg
