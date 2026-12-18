@@ -1,0 +1,7 @@
+{
+  "name": "Batch demo",
+  "short_name": "Batch demo",
+  "description": "Shows request batching with dg.run: the same ten database reads sent one by one and as a single batched request, with the HTTP requests counted.",
+  "categories": ["example", "developer tools"],
+  "start_url": "/"
+}

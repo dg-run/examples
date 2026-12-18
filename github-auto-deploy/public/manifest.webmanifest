@@ -1,0 +1,11 @@
+{
+  "name": "Auto deploy example",
+  "short_name": "Auto deploy",
+  "description": "A tiny app that is built and deployed to dg.run by GitHub Actions.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f46e5",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

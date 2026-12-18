@@ -1,31 +1,28 @@
-# dg.run examples
+# Examples
 
-Each folder is a standalone static app you can upload to dg.run. A prebuilt `.zip` is already in each folder; `npm run pack` rebuilds it.
+| Folder | What it shows |
+| --- | --- |
+| [`basic-example`](basic-example) | The starter app: static HTML pages (English + French) with React islands, sign-in, a public guestbook with roles, private notes, realtime `live` queries and typed collections. |
+| [`batch-demo`](batch-demo) | Request batching (`createDg({ batch: true })`): many reads/writes at once go out as one request, with per-call errors and timeouts. |
+| [`config-demo`](config-demo) | Remote config (`dg.config`): settings declared in the manifest, changed from the dashboard without a new build, live over the socket. |
+| [`fa-subscriptions`](fa-subscriptions) | A Farsi (RTL) subscription app: trial, recurring plan, one-time purchase, plans from the API, signed entitlement proof. |
+| [`github-auto-deploy`](github-auto-deploy) | A small Vite app that GitHub Actions builds and uploads to dg.run on every push to `main` or a release branch, with a deploy key. Guide: `content/docs/en/github-deploy.md` (https://dg.run/docs/github-deploy). |
+| [`grocery-pwa`](grocery-pwa) | An installable grocery-list PWA: barcode/QR scanning, shared product prices, a private live list, offline shell and remote config. |
+| [`list-crud`](list-crud) | The smallest dg.run database app: a live list with create, read (live), update and delete. |
+| [`live-cursors`](live-cursors) | Live messages (`dg.room` broadcast): shared cursors and emoji reactions that are never stored, plus presence. |
+| [`login-demo`](login-demo) | Sign in with dg.run in a few lines: session restore, user id and permission tags. |
+| [`logs-demo`](logs-demo) | `dg.log`: send logs and stacked errors to the owner's dashboard, with repeats collapsed and batching. |
+| [`market-pwa`](market-pwa) | A store page + app split: `/` asks the visitor to install, `/app` is the app, and the installed PWA starts at `/app`. |
+| [`photo-gallery`](photo-gallery) | File uploads with `dg.storage`: progress bars, cancel, thumbnails, download links and delete. |
+| [`presence-demo`](presence-demo) | Presence (`dg.room`): see who has a document open, their status, and keep it in sync across tabs over socket or HTTP. |
+| [`pro-notes`](pro-notes) | Subscriptions in a real app: free tier, trial, monthly/yearly and lifetime plans, pricing cards, gated export. |
+| [`push-demo`](push-demo) | Web push notifications (`dg.push`): enable a device, send to users or tags through a channel with server-side rules. |
+| [`subscribe-demo`](subscribe-demo) | Subscriptions on one page: list plans, pay, read status, unlock a feature with the entitlement proof. |
+| [`stats-demo`](stats-demo) | `dg.stats`: count page views and your own events, then read and export them (CSV / JSON) from the owner's dashboard. |
+| [`sudoku-pwa`](sudoku-pwa) | A no-SDK Sudoku PWA built like `market-pwa`: store page, `/app` game, offline saves in `localStorage`. |
+| [`todo-pwa`](todo-pwa) | A React + Vite todo PWA: installable manifest and icons, offline-first storage in IndexedDB (LokiJS), no backend. |
 
-| Example | SDK | What it shows |
-| --- | --- | --- |
-| [`list-crud`](https://github.com/dg-run/examples/tree/main/list-crud) | `dgclient` | A live list with create, read, update and delete and no sign-in (open collection rules): the smallest use of the database |
-| [`login-demo`](https://github.com/dg-run/examples/tree/main/login-demo) | `dgclient` | Sign in with dg.run in a few lines: `signIn`, `user`, `signOut` |
-| [`subscribe-demo`](https://github.com/dg-run/examples/tree/main/subscribe-demo) | `dgclient` | Subscriptions on one page: list plans, pay, read the plan, unlock a feature |
-| [`basic-example`](https://github.com/dg-run/examples/tree/main/basic-example) | `dgclient` | Sign-in, typed database, realtime, roles, and real SEO pages in English and French |
-| [`pro-notes`](https://github.com/dg-run/examples/tree/main/pro-notes) | `dgclient` | Subscriptions (trial, monthly, yearly, lifetime), sign-in and private notes |
-| [`fa-subscriptions`](https://github.com/dg-run/examples/tree/main/fa-subscriptions) | `dgclient` | The same billing flow in Persian/RTL, with USD and IRR plans |
-| [`config-demo`](https://github.com/dg-run/examples/tree/main/config-demo) | `dgclient` | Remote config: settings declared in the manifest and changed live from the dashboard |
-| [`logs-demo`](https://github.com/dg-run/examples/tree/main/logs-demo) | `dgclient` | App logs, errors and batches in the owner's dashboard |
-| [`photo-gallery`](https://github.com/dg-run/examples/tree/main/photo-gallery) | `dgclient` | File uploads with `dg.storage`: real progress, cancel, thumbnails, download and delete, with size and type limits |
-| [`push-demo`](https://github.com/dg-run/examples/tree/main/push-demo) | `dgclient` | Push notifications with `dg.push`: turn them on for a device, then send one to another user through a channel |
-| [`presence-demo`](https://github.com/dg-run/examples/tree/main/presence-demo) | `dgclient` | Presence with `dg.room`: who has the same document open right now, and who is typing, live and never stored |
-| [`live-cursors`](https://github.com/dg-run/examples/tree/main/live-cursors) | `dgclient` | Ephemeral broadcast with `dg.room`: everyone's cursor and emoji reactions on a shared board, sent instantly and never stored |
-| [`market-pwa`](https://github.com/dg-run/examples/tree/main/market-pwa) | — | A store page and an installed PWA at the same address, with a service worker |
-| [`todo-pwa`](https://github.com/dg-run/examples/tree/main/todo-pwa) | — | An offline-first Vite/React todo app backed by local LokiJS |
-| [`grocery-pwa`](https://github.com/dg-run/examples/tree/main/grocery-pwa) | `dgclient` | A grocery list with barcode and QR scanning: a public price catalog, a private list with a running total, remote config and an installable PWA |
+Each folder is a complete project: copy it out of this repository and use it as the start of your own.
+More example apps live in the [dg-run/examples](https://github.com/dg-run/examples) repository.
 
-The SDK examples import `createDg` (and friends) from the npm package `dgclient`. There are no aliases to this repo's `client/` source; the installed package is bundled into the app at build time. `market-pwa` and `todo-pwa` are purely client-side and need no SDK; `grocery-pwa` uses the SDK and is also a PWA.
-
-## Try one
-
-Download the prebuilt `.zip` from a folder above, log in at `/login` with any email (local code `55555`), upload it under **My apps**, then approve the version as admin in `/admin/projects`. The app is served at `http://<subdomain>.localhost:3000/`. Each example folder has its own README with the exact steps and settings it needs.
-
-To rebuild an example from source, `cd` into its folder, run `npm install` (which gets `dgclient` from npm for the SDK examples), then `npm run pack`. Rebuilding also needs esbuild, React and TypeScript available; in the dg.run monorepo those come from the repo root. `market-pwa` and `todo-pwa` need no SDK.
-
-See [getting started](https://dg.run/docs/getting-started), [app backend](https://dg.run/docs/backend-services) and the [examples docs page](https://dg.run/docs/examples) for the full docs.
+> GitHub only runs workflows from `.github/workflows/` at the **root of a repository**. The workflow inside `github-auto-deploy` here is a template: it starts working once the folder's contents are the root of your own repository.

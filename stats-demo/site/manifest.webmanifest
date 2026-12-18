@@ -1,0 +1,7 @@
+{
+  "name": "Stats demo",
+  "short_name": "Stats demo",
+  "description": "Shows how an app collects statistics with dg.stats: page views, events with extra data, and what the owner sees and exports.",
+  "categories": ["example", "developer tools"],
+  "start_url": "/"
+}

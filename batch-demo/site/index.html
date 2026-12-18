@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Batch demo: fewer requests with dg.run</title>
+  <meta name="description" content="A tiny app that shows request batching in the dg.run client: the same database reads sent one by one and as one batched request, with the HTTP requests counted.">
+  <link rel="canonical" href="{{ORIGIN}}/">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/app/style.css">
+  <script type="module" src="/app/main.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Request batching</h1>
+    <p>A page that opens with ten <code>dg.db</code> reads normally sends ten requests. With <code>createDg({ batch: true })</code> the calls made at the same moment travel as <strong>one</strong> request. This page runs the same reads both ways and counts the HTTP requests to <code>/_dg/rpc</code>.</p>
+
+    <section>
+      <h2>1. Some documents to read</h2>
+      <p class="hint">Reading a missing document gives <code>null</code>, so this step is optional, but it makes the results real. It writes the documents with the batching client too.</p>
+      <div class="row">
+        <button id="seed">Create the sample documents</button>
+        <span id="seeded" class="hint"></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Compare</h2>
+      <div class="row">
+        <label>Reads <input id="count" type="number" min="1" max="20" value="10"></label>
+        <label class="check"><input id="fail" type="checkbox"> make the last read fail (<code>timeoutMs: 1</code>)</label>
+      </div>
+      <div class="row"><button id="run" class="primary">Read them both ways</button></div>
+      <p id="problem" class="error" role="alert"></p>
+
+      <table id="result" class="result" hidden>
+        <thead><tr><th>Mode</th><th>HTTP requests</th><th>Time</th><th>Answers</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div id="paths" class="paths" hidden></div>
+    </section>
+
+    <p class="hint">Times are only indicative: on a fast local network the saving is small. It grows with latency, with a server that starts a new process for every request, and on connections that handle few requests at once. Calls that fail or time out fail on their own; the others in the same request still answer.</p>
+  </main>
+</body>
+</html>
